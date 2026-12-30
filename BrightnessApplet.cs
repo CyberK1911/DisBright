@@ -450,9 +450,10 @@ namespace BrightnessApplet
             int round = NativeMethods.DWMWCP_ROUND;
             NativeMethods.DwmSetWindowAttribute(hwnd, NativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(int));
 
-            // Subtle DWM rounded border color (COLORREF BGR).
-            int borderColor = isLightTheme ? 0x00CFCFCF : 0x00464246;
-            NativeMethods.DwmSetWindowAttribute(hwnd, NativeMethods.DWMWA_BORDER_COLOR, ref borderColor, sizeof(int));
+            // Disable DWM's native border (uneven at rounded corners on borderless acrylic windows);
+            // BrightnessPopup paints a crisp anti-aliased 60% alpha rounded border instead.
+            int noBorder = unchecked((int)0xFFFFFFFE); // DWMWA_COLOR_NONE
+            NativeMethods.DwmSetWindowAttribute(hwnd, NativeMethods.DWMWA_BORDER_COLOR, ref noBorder, sizeof(int));
 
             // Real Windows Acrylic blur behind at 40% opacity (alpha = 0x66 = 102/255):
             // AABBGGRR: 0x66FFFFFF (40% white) for light theme, 0x66000000 (40% black) for dark theme.
