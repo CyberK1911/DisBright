@@ -1,0 +1,39 @@
+name: Build DisBright
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build BrightnessApplet.exe
+        shell: pwsh
+        run: |
+          $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          if (-not (Test-Path $csc)) {
+            throw "csc.exe not found at $csc"
+          }
+          & $csc `
+            /target:winexe /optimize+ `
+            /out:BrightnessApplet.exe `
+            /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
+            BrightnessApplet.cs
+          if ($LASTEXITCODE -ne 0) {
+            throw "Compilation failed with exit code $LASTEXITCODE"
+          }
+          $item = Get-Item BrightnessApplet.exe
+          Write-Host "Built $($item.Name) ($($item.Length) bytes)"
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BrightnessApplet-windows
+          path: BrightnessApplet.exe
